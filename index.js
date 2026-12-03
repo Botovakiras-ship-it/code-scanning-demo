@@ -4,8 +4,9 @@ const app = express();
 const site = await Bun.file("./index.html").text();
 
 app.get("/", async (req, res) => {
-  let greet = site.replace("%%_USER_NAME%%", req.query.name);
-  res.send(greet);
+let userName = req.query.name || "World"; // Берем имя из URL (или World, если пусто)
+let sanitizedUserName = userName.replace(/</g, "&lt;").replace(/>/g, "&gt;"); // Очищаем от скриптов
+let greet = site.replace("%%USER_NAME%%", sanitizedUserName); // Вставляем безопасное имя  res.send(greet);
 });
 
 app.listen(8080, () => {
